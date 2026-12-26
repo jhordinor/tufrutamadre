@@ -178,3 +178,7 @@
 /* Mantén los encabezados accesibles y el excedente de la tabla dentro de su propio scroll. */
 .table-scroll{position:relative;max-width:100%}
 .sr-only{padding:0;margin:-1px;border:0;clip-path:inset(50%)}
+
+/* V5: emblema original, ahora como archivo dedicado (también se usa en la pestaña). */
+.brand-icon{background-image:url("../images/logo-v5-192.png");background-size:contain;background-position:center;background-repeat:no-repeat;background-color:transparent;border:0;font-size:0}
+@media(max-width:760px){.brand-icon{background-size:contain;background-position:center}}

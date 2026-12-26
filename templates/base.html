@@ -1,13 +1,17 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" prefix="og: https://ogp.me/ns#">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
   <meta name="theme-color" content="#145632">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}Tu Fruta Madre · Juguería{% endblock %}</title>
-  <meta name="description" content="Jugos frescos, sándwiches y más. Arma tu pedido de Tu Fruta Madre por WhatsApp.">
-  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css', v='4-ventas') }}">
+  <meta name="description" content="Jugos naturales, cremoladas, sándwiches y más. Explora la carta de Tu Fruta Madre y pide por WhatsApp.">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/logo-v5-32.png') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/logo-v5-192.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-v5.png') }}">
+  {% block share_metadata %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css', v='5-logo') }}">
 </head>
 <body>
 {% block body %}{% endblock %}

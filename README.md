@@ -119,3 +119,15 @@ en un hosting o servidor accesible por Internet; este ZIP no publica la web.
 ```
 python -m unittest discover -s tests -v
 ```
+
+## 8. Logo y vista previa al compartir (V5)
+
+La tienda publica metadatos Open Graph con una imagen JPEG de 1200 × 630,
+el logo original, nombre y descripción. El favicon se distribuye en tamaños
+32 y 192, más un icono para dispositivos Apple. En Render la URL pública se
+obtiene automáticamente de RENDER_EXTERNAL_URL; para un dominio propio,
+define PUBLIC_URL con la URL HTTPS completa sin rutas adicionales.
+
+Después de desplegar, visita /static/images/compartir-v5.jpg y comparte la
+página nuevamente. La aplicación de mensajería puede conservar una vista
+previa en caché, por lo que el cambio no siempre es inmediato.

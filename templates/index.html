@@ -1,4 +1,22 @@
 {% extends "base.html" %}
+{% block share_metadata %}
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:site_name" content="Tu Fruta Madre">
+  <meta property="og:title" content="Tu Fruta Madre · Juguería">
+  <meta property="og:description" content="Jugos naturales, cremoladas y sándwiches. Explora nuestra carta y haz tu pedido por WhatsApp.">
+  <meta property="og:url" content="{{ public_url }}/">
+  <meta property="og:image" content="{{ share_image_url }}">
+  {% if share_image_url.startswith('https://') %}<meta property="og:image:secure_url" content="{{ share_image_url }}">{% endif %}
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo original de Tu Fruta Madre Juguería sobre fondo verde y dorado">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tu Fruta Madre · Juguería">
+  <meta name="twitter:description" content="Elige tus favoritos y haz tu pedido por WhatsApp.">
+  <meta name="twitter:image" content="{{ share_image_url }}">
+{% endblock %}
 {% block body %}
 <header class="topbar">
   <div class="wrap nav">

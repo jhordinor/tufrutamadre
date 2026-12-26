@@ -46,7 +46,9 @@ MENU = {
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.update(DATABASE=os.getenv("DATABASE_PATH") or str(BASE / "instance" / "tienda.sqlite3"),
-                      SECRET_KEY=os.getenv("SECRET_KEY"), SESSION_COOKIE_HTTPONLY=True,
+                      SECRET_KEY=os.getenv("SECRET_KEY"),
+                      PUBLIC_URL=(os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL") or "").rstrip("/"),
+                      SESSION_COOKIE_HTTPONLY=True,
                       SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE") == "1",
                       MAX_CONTENT_LENGTH=256 * 1024,
                       ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD"),
@@ -172,7 +174,14 @@ def create_app(test_config=None):
 
     @app.get("/")
     def home():
-        return render_template("index.html", products=products(), whatsapp=bool(setting("whatsapp")))
+        public_url = app.config["PUBLIC_URL"] or request.url_root.rstrip("/")
+        share_image_url = public_url + url_for("static", filename="images/compartir-v5.jpg")
+        return render_template("index.html", products=products(), whatsapp=bool(setting("whatsapp")),
+                               public_url=public_url, share_image_url=share_image_url)
+
+    @app.get("/favicon.ico")
+    def favicon():
+        return redirect(url_for("static", filename="images/logo-v5-32.png"), code=302)
 
     @app.get("/api/menu")
     def menu():
