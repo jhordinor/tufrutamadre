@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#145632">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Tu Fruta Madre · Juguería{% endblock %}</title>
+  <meta name="description" content="Jugos frescos, sándwiches y más. Arma tu pedido de Tu Fruta Madre por WhatsApp.">
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css', v='4-ventas') }}">
+</head>
+<body>
+{% block body %}{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

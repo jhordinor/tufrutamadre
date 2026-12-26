@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Venta de mostrador · Tu Fruta Madre{% endblock %}
+{% block body %}
+{% include "_admin_header.html" %}
+<main class="wrap admin-page">
+  {% include "_admin_tabs.html" %}
+  <a class="back-link" href="{{ url_for('sales') }}">← Volver a ventas</a>
+  <div class="section-top detail-heading"><div><div class="eyebrow"><span></span> REGISTRO DE VENTAS</div><h1>Venta de mostrador</h1><p>Registra ventas que ya realizaste en el local para que también se incluyan en las estadísticas.</p></div></div>
+  {% for kind,message in get_flashed_messages(with_categories=true) %}<div class="flash {{ kind }}" role="alert">{{ message }}</div>{% endfor %}
+  <section class="admin-card counter-card">
+    <form method="post" id="counter-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <label class="field counter-customer">Nombre del cliente (opcional)<input name="customer" maxlength="100" placeholder="Ej. Cliente de mostrador"></label>
+      <h2>Productos vendidos</h2>
+      <div id="counter-rows"></div>
+      <button type="button" class="button outline" id="add-counter-row">+ Añadir producto</button>
+      <div class="confirm-summary"><span>Total de la venta</span><strong id="counter-total">S/ 0.00</strong></div>
+      <button class="button primary confirm-button" type="submit">✓ Registrar venta realizada</button>
+    </form>
+  </section>
+  <template id="counter-template"><div class="counter-row"><label class="field">Producto<select name="product_id" required><option value="">Seleccionar producto</option>{% for product in products %}<option value="{{ product.id }}" data-price="{{ '%.2f'|format(product.price_cents/100) if product.price_cents is not none else '' }}">{{ product.name }}</option>{% endfor %}</select></label><label class="field">Cantidad<input type="number" name="quantity" min="1" max="99" step="1" value="1" required></label><label class="field">Precio unitario S/<input name="price" type="number" min="0" max="99999.99" step="0.01" placeholder="Precio real" required></label><div class="counter-line"><small>Importe</small><strong>S/ 0.00</strong></div><button type="button" class="button danger-outline remove-row" aria-label="Quitar producto">Quitar</button></div></template>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+ const box=document.getElementById('counter-rows'),tpl=document.getElementById('counter-template'),add=document.getElementById('add-counter-row');
+ function calc(){
+   let total=0;
+   box.querySelectorAll('.counter-row').forEach(row=>{
+    const unit=row.querySelector('[name=price]').value,qty=Number(row.querySelector('[name=quantity]').value);
+    const cents=unit!==''&&qty>0?Math.round(Number(unit)*100)*qty:0;
+    total+=Number.isFinite(cents)?cents:0;row.querySelector('.counter-line strong').textContent='S/ '+(cents/100).toFixed(2);
+   });
+   document.getElementById('counter-total').textContent='S/ '+(total/100).toFixed(2);
+   box.querySelectorAll('.remove-row').forEach(b=>b.disabled=box.children.length<=1);
+   add.disabled=box.children.length>=40;
+ }
+ function addRow(){
+   const row=tpl.content.firstElementChild.cloneNode(true);
+   row.querySelector('[name=product_id]').addEventListener('change',e=>{row.querySelector('[name=price]').value=e.target.selectedOptions[0].dataset.price||'';calc();});
+   row.querySelector('.remove-row').addEventListener('click',()=>{if(box.children.length>1){row.remove();calc();}});
+   row.addEventListener('input',calc);box.append(row);calc();
+ }
+ add.addEventListener('click',addRow);addRow();
+})();
+</script>
+{% endblock %}

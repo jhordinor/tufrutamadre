@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Acceso administrativo · Tu Fruta Madre{% endblock %}
+{% block body %}
+<main class="auth-page"><div class="auth-card"><a class="brand" href="/"><span class="brand-icon">🍍</span><span>Tu Fruta <strong>Madre</strong><small>JUGUERÍA</small></span></a><h1>Administración</h1><p>Ingresa para gestionar la carta y la disponibilidad.</p>
+{% for kind, message in get_flashed_messages(with_categories=true) %}<div class="flash {{ kind }}" role="alert">{{ message }}</div>{% endfor %}
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><label class="field">Usuario<input name="username" autocomplete="username" required placeholder="admin"></label><label class="field">Contraseña<input name="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"></label><button class="button primary" type="submit">Ingresar</button></form><a class="back-link" href="/">← Regresar a la carta</a></div></main>
+{% endblock %}

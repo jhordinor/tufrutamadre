@@ -1,0 +1,4 @@
+<nav class="admin-tabs" aria-label="Administración">
+  <a href="{{ url_for('admin') }}" class="{{ 'active' if request.endpoint=='admin' else '' }}">Carta y productos</a>
+  <a href="{{ url_for('sales') }}" class="{{ 'active' if request.endpoint!='admin' else '' }}">Ventas y pedidos</a>
+</nav>

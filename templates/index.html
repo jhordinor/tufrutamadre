@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="topbar">
+  <div class="wrap nav">
+    <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">🍍</span><span>Tu Fruta <strong>Madre</strong><small>JUGUERÍA</small></span></a>
+    <nav class="nav-links" aria-label="Principal"><a href="#inicio">Inicio</a><a href="#carta">Carta</a></nav>
+    <button id="cart-open" class="button primary nav-cart" type="button"><span aria-hidden="true">🛍</span> Mi pedido <span class="count" id="cart-count">0</span></button>
+  </div>
+</header>
+<main id="inicio">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <div class="eyebrow"><span></span> NATURALMENTE DELICIOSO</div>
+      <h1>El sabor que<br>alegra <em>tu día.</em></h1>
+      <p>Jugos naturales, sándwiches recién preparados y mucho más. Elige tus favoritos y haz tu pedido por WhatsApp.</p>
+      <div class="hero-actions"><a class="button primary big" href="#carta">Explorar la carta <span aria-hidden="true">↓</span></a><a class="button outline big" href="{{ url_for('static',filename='images/carta.webp') }}" target="_blank" rel="noopener">Ver menú original</a></div>
+      <div class="hero-benefits"><span>☀️ Hecho con amor</span><span>🍃 Sabor natural</span><span>📲 Pide por WhatsApp</span></div>
+    </div>
+    <div class="hero-photo">
+      <img src="{{ url_for('static',filename='images/local.webp') }}" alt="Jugos rojos y sándwiches en el local Tu Fruta Madre">
+      <div class="photo-caption"><span>Tu Fruta Madre</span><strong>Momentos que saben bien.</strong></div>
+    </div>
+  </section>
+  <section id="carta" class="menu-section">
+    <div class="wrap">
+      <div class="section-top"><div><div class="eyebrow"><span></span> NUESTRA CARTA</div><h2>¿Qué se te antoja hoy?</h2><p>Selecciona tus productos y arma tu pedido a tu gusto.</p></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar en la carta..." aria-label="Buscar productos"></label></div>
+      <div class="categories" id="categories" aria-label="Categorías">
+        <button class="category active" data-category="all" type="button">✨ Todo</button>
+        {% for key, (label, emoji) in categories.items() %}<button class="category" data-category="{{ key }}" type="button">{{ emoji }} {{ label }}</button>{% endfor %}
+      </div>
+      <div class="menu-content">
+        <div class="catalog">
+          <div class="catalog-head"><span id="results" role="status"></span><label class="check"><input type="checkbox" id="only-available"> Solo disponibles</label></div>
+          <div id="products" class="product-grid"></div>
+          <noscript>Activa JavaScript para seleccionar los productos y realizar tu pedido.</noscript>
+        </div>
+        <aside class="cart-panel" id="cart" aria-label="Mi pedido">
+          <div class="cart-header"><div><div class="eyebrow"><span></span> TU SELECCIÓN</div><h3>Mi pedido</h3></div><button type="button" class="icon-btn mobile-close" id="cart-close" aria-label="Cerrar pedido">✕</button></div>
+          <div class="cart-scroll" id="cart-scroll" tabindex="0" aria-label="Productos y datos del pedido">
+            <div id="cart-items" class="cart-items"></div>
+            <form id="checkout">
+              <label class="field">Tu nombre (opcional)<input id="customer-name" maxlength="100" placeholder="Ej. María" autocomplete="name"></label>
+              <fieldset><legend>¿Cómo lo recibirás?</legend><div class="mode-options"><label><input type="radio" name="mode" value="retiro" checked><span>🏪 Recojo</span></label><label><input type="radio" name="mode" value="delivery"><span>🛵 Delivery</span></label></div></fieldset>
+              <section id="address-field" class="location-box" hidden aria-labelledby="delivery-title">
+                <h4 id="delivery-title">Ubicación de entrega</h4>
+                <button type="button" class="button locate-button" id="locate-button"><span aria-hidden="true">◎</span> <span id="locate-label">Usar mi ubicación actual</span></button>
+                <p class="location-help">Comparte tu GPS para que el repartidor llegue a tu ubicación.</p>
+                <div id="location-status" class="location-status" role="status" aria-live="polite" hidden></div>
+                <div id="location-selected" class="location-selected" hidden>
+                  <div class="location-check"><span aria-hidden="true">✓</span><div><strong>Ubicación GPS capturada</strong><small id="location-accuracy"></small></div></div>
+                  <div class="location-actions"><a id="map-preview" target="_blank" rel="noopener noreferrer">Ver en Google Maps ↗</a><button id="clear-location" type="button">Quitar ubicación</button></div>
+                </div>
+                <label class="field">Dirección o referencia<input id="address" maxlength="250" placeholder="Calle, número, color de casa..." autocomplete="street-address"></label>
+                <details class="manual-map" id="manual-map">
+                  <summary>Elegir otra ubicación en Maps</summary>
+                  <a href="https://www.google.com/maps" id="open-maps" target="_blank" rel="noopener noreferrer">Abrir Google Maps ↗</a>
+                  <label class="field">Enlace compartido de Maps<input id="map-link" type="text" inputmode="url" maxlength="1500" placeholder="https://maps.app.goo.gl/..." autocomplete="off"></label>
+                  <small>Marca el lugar, pulsa Compartir y copia el enlace aquí.</small>
+                </details>
+              </section>
+              <label class="field">Observaciones<textarea id="notes" rows="2" maxlength="350" placeholder="Ej. Sin azúcar, sin hielo..."></textarea></label>
+            </form>
+          </div>
+          <div class="cart-footer">
+            <div class="totals" id="cart-total"></div>
+            <div id="delivery-fee" class="delivery-fee" hidden>
+              <span class="delivery-fee-icon" aria-hidden="true">i</span>
+              <div><strong>Delivery: tarifa por confirmar</strong><span>El costo depende de la ubicación y será confirmado por privado.</span></div>
+            </div>
+            <div id="order-status" class="status-message" role="status"></div>
+            <button type="submit" form="checkout" id="send-order" class="button whatsapp">Enviar pedido por WhatsApp <span aria-hidden="true">↗</span></button>
+            <small class="cart-note" id="cart-note">Revisa tu mensaje y confirma el envío en WhatsApp.</small>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap footer-inner"><div class="brand footer-brand"><span class="brand-icon">🍍</span><span>Tu Fruta <strong>Madre</strong><small>El sabor natural que alegra tu día.</small></span></div><a href="{{ url_for('admin') }}">Administración</a></div></footer>
+<div id="mobile-overlay" hidden></div>
+<button class="mobile-cart button primary" id="mobile-cart" hidden type="button"><span>🛍 Ver mi pedido <b id="mobile-count">0</b></span><span id="mobile-total"></span></button>
+{% endblock %}
+{% block scripts %}
+<script id="initial-products" type="application/json">{{ products|tojson }}</script>
+<script id="initial-config" type="application/json">{{ {"whatsapp": whatsapp, "categories": categories}|tojson }}</script>
+<script src="{{ url_for('static',filename='js/shop.js', v='4-ventas') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+<div class="ranking-block">
+  <div class="ranking-heading"><div><h3>Productos más vendidos</h3><p>Ordenados por unidades de ventas confirmadas.</p></div>{% if summary.rank %}<span class="ranking-units">Unidades</span>{% endif %}</div>
+  {% if summary.rank %}
+    <div class="ranking-list">
+      {% for item in summary.rank[:ranking_limit|default(10)] %}
+        <div class="rank-row" data-product="{{ item.name }}" data-units="{{ item.units }}">
+          <div class="rank-label"><span class="rank-position">{{ loop.index }}</span><div><strong>{{ item.name }}</strong><small>{{ money(item.revenue) }} en ventas</small></div><b>{{ item.units }}</b></div>
+          <div class="rank-track"><div class="rank-fill {{ 'top' if loop.first else '' }}" style="width:{{ item.bar }}%"></div></div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="sales-empty"><span aria-hidden="true">↗</span><strong>Aún no hay ventas confirmadas en este período.</strong><p>Confirma un pedido de WhatsApp o registra una venta de mostrador para ver el ranking.</p></div>
+  {% endif %}
+</div>

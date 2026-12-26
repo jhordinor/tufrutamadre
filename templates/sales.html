@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Ventas y pedidos · Tu Fruta Madre{% endblock %}
+{% block body %}
+{% include "_admin_header.html" %}
+<main class="wrap admin-page">
+  {% include "_admin_tabs.html" %}
+  <div class="section-top">
+    <div><div class="eyebrow"><span></span> CONTROL DE VENTAS</div><h1>Ventas y pedidos</h1><p>Revisa qué se vende más y confirma las ventas realmente realizadas.</p></div>
+    <a class="button primary" href="{{ url_for('counter_sale') }}">+ Registrar venta de mostrador</a>
+  </div>
+  {% for kind,message in get_flashed_messages(with_categories=true) %}<div class="flash {{ kind }}" role="alert">{{ message }}</div>{% endfor %}
+  <section class="admin-card sales-overview">
+    <div class="section-top compact sales-period-head">
+      <div><h2>Resumen de ventas</h2><p>Período calculado según la fecha de confirmación, hora de Perú.</p></div>
+      <nav class="period-tabs" aria-label="Período de ventas">
+        {% for key,label in periods.items() %}<a href="{{ url_for('sales',period=key,status=state,q=query) }}" class="{{ 'active' if period==key else '' }}" {% if period==key %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+      </nav>
+    </div>
+    {% include "_sales_metrics.html" %}
+    {% include "_sales_ranking.html" %}
+  </section>
+  <section class="admin-card orders-section" id="pedidos">
+    <div class="section-top compact"><div><h2>Historial de pedidos</h2><p>{{ count }} registro{{ '' if count==1 else 's' }}. El historial es independiente del período del ranking.</p></div></div>
+    <form class="orders-filters" method="get" action="{{ url_for('sales') }}#pedidos">
+      <input type="hidden" name="period" value="{{ period }}">
+      <label class="field"><span>Buscar pedido o cliente</span><input name="q" type="search" value="{{ query }}" placeholder="TFM-000001 o nombre" maxlength="100"></label>
+      <label class="field"><span>Estado</span><select name="status"><option value="all" {% if state=='all' %}selected{% endif %}>Todos</option>{% for key,label in statuses.items() %}<option value="{{ key }}" {% if state==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <button class="button primary">Filtrar</button>
+      {% if query or state!='all' %}<a href="{{ url_for('sales',period=period) }}#pedidos" class="button outline">Limpiar</a>{% endif %}
+    </form>
+    {% if orders %}
+    <div class="table-scroll" tabindex="0" aria-label="Historial de pedidos">
+      <table class="orders-table"><thead><tr><th>Pedido / Fecha</th><th>Cliente</th><th>Canal</th><th>Estado</th><th class="num">Unidades</th><th class="num">Productos S/</th><th><span class="sr-only">Acciones</span></th></tr></thead><tbody>
+      {% for sale in orders %}<tr><td><strong>{{ order_code(sale.id) }}</strong><small>{{ local_date(sale.created_at) }}</small></td><td>{{ sale.customer or 'Sin nombre' }}</td><td>{{ 'Mostrador' if sale.source=='counter' else 'WhatsApp' }}<small>{{ 'Delivery' if sale.mode=='delivery' else 'Recojo' }}</small></td><td><span class="sale-badge {{ sale.status }}">{{ statuses[sale.status] }}</span></td><td class="num">{{ sale.units }}</td><td class="num">{{ 'Por confirmar' if sale.unknown else money(sale.total or 0) }}</td><td><a class="button outline small-button" href="{{ url_for('sales_detail',order_id=sale.id) }}">{{ 'Revisar' if sale.status=='pending' else 'Ver detalle' }}</a></td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    {% if pages>1 %}<div class="pagination">{% if page>1 %}<a href="{{ url_for('sales',period=period,status=state,q=query,page=page-1) }}#pedidos" class="button outline">Anterior</a>{% endif %}<span>Página {{ page }} de {{ pages }}</span>{% if page<pages %}<a href="{{ url_for('sales',period=period,status=state,q=query,page=page+1) }}#pedidos" class="button outline">Siguiente</a>{% endif %}</div>{% endif %}
+    {% else %}<div class="sales-empty"><strong>No hay pedidos para estos filtros.</strong><p>Los nuevos pedidos preparados en la web aparecerán aquí automáticamente.</p></div>{% endif %}
+    <p class="privacy-note">La aplicación no recibe confirmaciones automáticas de WhatsApp. Revisa el mensaje que llegó con su código y confirma solo después de realizar la venta. Las ubicaciones y referencias de entrega se consultan directamente en WhatsApp.</p>
+  </section>
+</main>
+{% endblock %}

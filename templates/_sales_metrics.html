@@ -1,0 +1,6 @@
+<div class="sales-metrics">
+  <div class="sales-metric"><span>Ventas confirmadas</span><strong data-stat="sales">{{ summary.sales }}</strong><small>Pedidos realizados</small></div>
+  <div class="sales-metric"><span>Productos vendidos</span><strong data-stat="units">{{ summary.units }}</strong><small>Unidades confirmadas</small></div>
+  <div class="sales-metric revenue"><span>Ingresos por productos</span><strong data-stat="revenue">{{ money(summary.revenue) }}</strong><small>Sin incluir delivery</small></div>
+  <a class="sales-metric pending" href="{{ url_for('sales',status='pending') }}"><span>Pedidos pendientes</span><strong data-stat="pending">{{ summary.pending }}</strong><small>Todos los períodos · Ver pedidos ↗</small></a>
+</div>

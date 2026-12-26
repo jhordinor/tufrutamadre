@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Panel de administración · Tu Fruta Madre{% endblock %}
+{% block body %}
+{% include "_admin_header.html" %}
+<main class="wrap admin-page">
+  {% include "_admin_tabs.html" %}
+  <div class="section-top"><div><div class="eyebrow"><span></span> PANEL DE GESTIÓN</div><h1>Tu carta, en tiempo real.</h1><p>Activa o desactiva los productos y actualiza los precios.</p></div><a class="button primary" href="#nuevo">+ Agregar producto</a></div>
+  {% for kind, message in get_flashed_messages(with_categories=true) %}<div class="flash {{ kind }}" role="alert">{{ message }}</div>{% endfor %}
+  <div class="admin-stats"><div><span>Total de productos</span><strong>{{ products|length }}</strong></div><div><span>Disponibles</span><strong>{{ products|selectattr('available')|list|length }}</strong></div><div><span>Agotados</span><strong>{{ products|rejectattr('available')|list|length }}</strong></div><div><span>WhatsApp</span><strong class="small-stat">{{ 'Configurado' if whatsapp else 'Pendiente' }}</strong></div></div>
+  <section class="admin-card sales-overview" aria-labelledby="sales-overview">
+    <div class="section-top compact"><div><div class="eyebrow"><span></span> RESUMEN DE ESTE MES</div><h2 id="sales-overview">Así van tus ventas</h2><p>Los pedidos de WhatsApp se cuentan cuando los confirmas como vendidos.</p></div><a class="button primary" href="{{ url_for('sales') }}">Ver ventas y pedidos ↗</a></div>
+    {% include "_sales_metrics.html" %}
+    {% set ranking_limit=5 %}{% include "_sales_ranking.html" %}
+    <div class="sales-actions"><a class="button outline" href="{{ url_for('sales',status='pending') }}">Ver pedidos pendientes</a><a class="button outline" href="{{ url_for('counter_sale') }}">+ Venta de mostrador</a></div>
+  </section>
+  <section class="admin-card" id="config"><h2>WhatsApp del negocio</h2><p>Los clientes abrirán el pedido en este número. Ingresa el código de país y el número completo.</p>
+    <form method="post" action="{{ url_for('config') }}" class="settings-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><label class="field">Número de WhatsApp<input type="tel" name="whatsapp" value="{{ whatsapp }}" placeholder="51 + tu número" maxlength="24"></label><button class="button primary">Guardar número</button></form>
+  </section>
+  <section class="admin-card" id="nuevo"><h2>Agregar producto</h2><form method="post" action="{{ url_for('new_product') }}" class="new-product-form"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><label class="field">Nombre<input name="name" maxlength="120" required placeholder="Ej. Cremolada de mango"></label><label class="field">Categoría<select name="category">{% for key,(name,emoji) in categories.items() %}<option value="{{ key }}">{{ emoji }} {{ name }}</option>{% endfor %}</select></label><label class="field">Precio S/ (opcional)<input name="price" inputmode="decimal" placeholder="Por confirmar"></label><label class="check"><input type="checkbox" name="available" value="1" checked> Disponible</label><button class="button primary">Agregar</button></form></section>
+  <section class="admin-card"><div class="section-top compact"><div><h2>Productos de la carta</h2><p>Los cambios se reflejan en la tienda cuando guardas.</p></div><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="admin-search" placeholder="Buscar producto..." aria-label="Buscar producto"></label></div>
+  {% for key,(label,emoji) in categories.items() %}
+  <div class="admin-category"><h3>{{ emoji }} {{ label }}</h3>
+  {% for p in products if p.category == key %}
+  <form method="post" action="{{ url_for('update_product', pid=p.id) }}" class="admin-product" id="product-{{ p.id }}" data-name="{{ p.name }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><div><strong>{{ p.name }}</strong><small class="availability {{ 'yes' if p.available else 'no' }}">{{ 'Disponible' if p.available else 'No disponible' }}</small></div><label class="field">Precio S/<input name="price" inputmode="decimal" placeholder="Por confirmar" value="{{ '%.2f'|format(p.price_cents/100) if p.price_cents is not none else '' }}"></label><label class="check"><input type="checkbox" name="available" value="1" {% if p.available %}checked{% endif %}> Disponible</label><button class="button outline">Guardar</button></form>
+  {% endfor %}</div>{% endfor %}
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+const normal = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+document.getElementById('admin-search').addEventListener('input',e=>{
+ const q=normal(e.target.value);
+ document.querySelectorAll('.admin-category').forEach(group=>{
+  let visible=0;
+  group.querySelectorAll('.admin-product').forEach(row=>{row.hidden=!normal(row.dataset.name).includes(q); if(!row.hidden)visible++;});
+  group.hidden=!visible;
+ });
+});
+</script>
+{% endblock %}

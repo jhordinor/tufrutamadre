@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Pedido {{ order_code(sale.id) }} · Tu Fruta Madre{% endblock %}
+{% block body %}
+{% include "_admin_header.html" %}
+<main class="wrap admin-page">
+  {% include "_admin_tabs.html" %}
+  <a class="back-link" href="{{ url_for('sales') }}#pedidos">← Volver a ventas y pedidos</a>
+  <div class="section-top detail-heading"><div><div class="eyebrow"><span></span> DETALLE DEL PEDIDO</div><h1>{{ order_code(sale.id) }}</h1><p>Registrado el {{ local_date(sale.created_at) }}</p></div><span class="sale-badge {{ sale.status }}">{{ statuses[sale.status] }}</span></div>
+  {% for kind,message in get_flashed_messages(with_categories=true) %}<div class="flash {{ kind }}" role="alert">{{ message }}</div>{% endfor %}
+  <section class="admin-card">
+    <div class="sale-detail-info"><div><span>Cliente</span><strong>{{ sale.customer or 'Sin nombre' }}</strong></div><div><span>Canal</span><strong>{{ 'Mostrador' if sale.source=='counter' else 'WhatsApp' }}</strong></div><div><span>Modalidad</span><strong>{{ 'Delivery a domicilio' if sale.mode=='delivery' else 'Recojo en tienda' }}</strong></div>{% if sale.confirmed_at %}<div><span>Confirmado</span><strong>{{ local_date(sale.confirmed_at) }}</strong></div>{% endif %}{% if sale.cancelled_at %}<div><span>Anulado</span><strong>{{ local_date(sale.cancelled_at) }}</strong></div>{% endif %}</div>
+  </section>
+  <section class="admin-card sale-detail-card">
+    <h2>Productos del pedido</h2>
+    {% if sale.status=='pending' %}<p>Comprueba lo que realmente se vendió y ajusta el precio unitario si acordaste otro precio por WhatsApp.</p>
+      <form id="confirm-sale" action="{{ url_for('confirm_sale',order_id=sale.id) }}" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <div class="table-scroll"><table class="orders-table detail-table"><thead><tr><th>Producto</th><th class="num">Cantidad</th><th>Precio cotizado</th><th>Precio real S/</th><th class="num">Importe</th></tr></thead><tbody>
+        {% for item in items %}<tr data-quantity="{{ item.quantity }}"><td><strong>{{ item.product_name }}</strong></td><td class="num">{{ item.quantity }}</td><td>{{ money(item.quoted_price_cents) if item.quoted_price_cents is not none else 'Por confirmar' }}</td><td><label class="sr-only" for="price-{{ item.id }}">Precio real de {{ item.product_name }}</label><input id="price-{{ item.id }}" class="sale-price" name="price_{{ item.id }}" type="number" step="0.01" min="0" max="99999.99" value="{{ '%.2f'|format(item.quoted_price_cents/100) if item.quoted_price_cents is not none else '' }}" required></td><td class="num line-total">{{ money(item.quantity*item.quoted_price_cents) if item.quoted_price_cents is not none else 'Pendiente' }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% if sale.mode=='delivery' %}<label class="field fee-field">Tarifa de delivery acordada (opcional)<input name="delivery_fee" type="number" step="0.01" min="0" max="99999.99" placeholder="S/ 0.00"><small>Se registra aparte y no afecta al ranking de productos.</small></label>{% endif %}
+        <div class="confirm-summary"><span>Ingreso por productos</span><strong id="sale-total">{{ 'Por confirmar' if unknown else money(total) }}</strong></div>
+        <div class="sale-confirm-notice">Confirma únicamente si el pedido fue realmente vendido. Esto actualizará las estadísticas de ventas y productos.</div>
+        <button class="button primary confirm-button" type="submit">✓ Confirmar venta realizada</button>
+      </form>
+    {% else %}
+      <p>{{ 'Esta venta ya se contabiliza en las estadísticas.' if sale.status=='confirmed' else 'Este registro no se contabiliza en las estadísticas.' }}</p>
+      <div class="table-scroll"><table class="orders-table"><thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio unitario</th><th class="num">Importe</th></tr></thead><tbody>
+      {% for item in items %}{% set price=item.sold_price_cents if sale.confirmed_at else item.quoted_price_cents %}<tr><td><strong>{{ item.product_name }}</strong></td><td class="num">{{ item.quantity }}</td><td class="num">{{ money(price) if price is not none else 'Por confirmar' }}</td><td class="num">{{ money(price*item.quantity) if price is not none else 'Por confirmar' }}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <div class="confirm-summary"><span>{{ 'Ingreso por productos' if sale.status=='confirmed' else 'Importe de productos' }}</span><strong>{{ 'Por confirmar' if unknown else money(total) }}</strong></div>
+      {% if sale.delivery_cents is not none %}<p>Delivery registrado por separado: {{ money(sale.delivery_cents) }}</p>{% endif %}
+    {% endif %}
+    {% if sale.status!='cancelled' %}
+      <form method="post" action="{{ url_for('cancel_sale',order_id=sale.id) }}" class="cancel-form" onsubmit="return confirm('¿Anular este registro? Se excluirá de las estadísticas.')"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="button danger-outline" type="submit">{{ 'Anular venta' if sale.status=='confirmed' else 'Anular pedido pendiente' }}</button></form>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+{% if sale.status=='pending' %}
+<script>
+(function(){
+  const form=document.getElementById('confirm-sale');
+  function calc(){
+    let total=0,unknown=false;
+    form.querySelectorAll('tr[data-quantity]').forEach(row=>{
+      const val=row.querySelector('.sale-price').value;
+      const valid=val!==''&&Number.isFinite(Number(val))&&Number(val)>=0;
+      if(!valid)unknown=true;
+      const subtotal=valid?Math.round(Number(val)*100)*Number(row.dataset.quantity):0;
+      total+=subtotal;
+      row.querySelector('.line-total').textContent=valid?'S/ '+(subtotal/100).toFixed(2):'Pendiente';
+    });
+    document.getElementById('sale-total').textContent=unknown?'Por confirmar':'S/ '+(total/100).toFixed(2);
+  }
+  form.addEventListener('input',calc);
+  calc();
+})();
+</script>
+{% endif %}
+{% endblock %}
